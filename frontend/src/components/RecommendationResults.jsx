@@ -92,7 +92,7 @@ function RecommendationResults({ results }) {
                 </select>
               </div>
 
-              <TripList trips={sortedTrips} />
+              <TripList trips={sortedTrips} baseline={selected} />
             </>
           )}
         </>

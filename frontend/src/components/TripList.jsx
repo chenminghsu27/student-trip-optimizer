@@ -2,126 +2,40 @@ import { useState } from "react";
 import {
   PlaneTakeoff,
   PlaneLanding,
-  BedDouble,
-  ArrowRight,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
 
 import TripDetails from "./TripDetails";
+import FlightRoute from "./FlightRoute";
+import AccommodationInfo from "./AccommodationInfo";
+import { formatPrice, getTripDeltas } from "../utils/tripPrices";
 import { formatUsableHours } from "../utils/formatTime";
 import "./TripList.css";
-
-function formatPrice(value) {
-  return `A$${Number(value).toFixed(2)}`;
-}
-
-function formatTime(value) {
-  return value?.split(/[ T]/)[1]?.slice(0, 5) ?? "N/A";
-}
-
-function formatDuration(minutes) {
-  if (!Number.isInteger(minutes) || minutes <= 0) {
-    return null;
-  }
-
-  const hours = Math.floor(minutes / 60);
-  const remaining = minutes % 60;
-
-  return [hours > 0 ? `${hours}h` : "", remaining > 0 ? `${remaining}m` : ""]
-    .filter(Boolean)
-    .join(" ");
-}
-
-function getArrivalDayOffset(departure, arrival) {
-  const start = Date.parse(departure?.slice(0, 10));
-  const end = Date.parse(arrival?.slice(0, 10));
-
-  if (!Number.isFinite(start) || !Number.isFinite(end)) {
-    return 0;
-  }
-
-  return Math.round((end - start) / 86400000);
-}
-
-function formatStops(stops) {
-  if (!Number.isInteger(stops) || stops < 0) {
-    return null;
-  }
-
-  if (stops === 0) return "Direct";
-
-  return `${stops} ${stops === 1 ? "stop" : "stops"}`;
-}
-
-function getHotelNights(trip) {
-  const hotel = trip.accommodation;
-
-  if (hotel.check_in_date && hotel.check_out_date) {
-    const start = Date.parse(hotel.check_in_date);
-    const end = Date.parse(hotel.check_out_date);
-    const nights = (end - start) / 86400000;
-
-    if (Number.isInteger(nights) && nights > 0) {
-      return nights;
-    }
-  }
-
-  return null;
-}
 
 function FlightRow({ flight, direction }) {
   const Icon = direction === "outbound" ? PlaneTakeoff : PlaneLanding;
 
-  const duration = formatDuration(flight.duration);
-  const stops = formatStops(flight.stops);
-
-  const dayOffset = getArrivalDayOffset(flight.departure, flight.arrival);
-
   return (
     <div className="trip-flight-row">
-      <Icon
-        size={16}
-        className="trip-flight-icon"
-        aria-label={direction === "outbound" ? "Outbound" : "Return"}
-      />
-
-      <div className="trip-flight-endpoint">
-        <span>{formatTime(flight.departure)}</span>
-
-        <span className="trip-airport">{flight.departure_airport}</span>
-      </div>
-
-      <ArrowRight size={14} className="trip-flight-arrow" aria-hidden="true" />
-
-      <div className="trip-flight-endpoint">
-        <span>
-          {formatTime(flight.arrival)}
-
-          {dayOffset !== 0 && (
-            <sup>{dayOffset > 0 ? `+${dayOffset}` : dayOffset}</sup>
-          )}
-        </span>
-
-        <span className="trip-airport">{flight.arrival_airport}</span>
-      </div>
-
-      <div className="trip-flight-meta">
-        {duration && <span>{duration}</span>}
-
-        {duration && stops && (
-          <span className="trip-meta-separator" aria-hidden="true">
-            ·
-          </span>
-        )}
-
-        {stops && <span>{stops}</span>}
-      </div>
+      <Icon size={16} className="trip-flight-icon"
+        aria-label={direction === "outbound" ? "Outbound" : "Return"} />
+      <FlightRoute flight={flight} />
     </div>
   );
 }
 
-function TripList({ trips = [], recommendation = null }) {
+function Delta({ delta }) {
+  if (!delta) return null;
+
+  return (
+    <span className={`trip-delta ${delta.favorable ? "is-favorable" : "is-unfavorable"}`}>
+      {delta.text}
+    </span>
+  );
+}
+
+function TripList({ trips = [], recommendation = null, baseline = null }) {
   const [expandedTripId, setExpandedTripId] = useState(null);
 
   const toggleTrip = (id) => {
@@ -132,15 +46,27 @@ function TripList({ trips = [], recommendation = null }) {
 
   return (
     <section className={recommendation ? "recommendation-trip-list" : "trip-list-section"}>
-      {!recommendation && <div className="trip-list-heading">
-        <h3>Compare Trips</h3>
-        <span>{trips.length} options</span>
-      </div>}
+      {!recommendation && (
+        <div className="trip-list-heading">
+          <div>
+            <h3>Compare Trips</h3>
+            {baseline && (
+              <p className="trip-comparison-note">
+                All differences are compared with {baseline.title}.
+              </p>
+            )}
+          </div>
+          <span>{trips.length} options</span>
+        </div>
+      )}
 
       <div className="trip-list">
         {trips.map((trip) => {
           const isExpanded = expandedTripId === trip.id;
-          const nights = getHotelNights(trip);
+          const deltas = recommendation ? null : getTripDeltas(trip, baseline?.trip);
+          const showTotalDelta = baseline?.id !== "most_time";
+          const showTimeDelta = baseline?.id !== "cheapest";
+          const showHourlyDelta = baseline?.id === "best_balance";
           const labels = recommendation
             ? [...new Set([recommendation.label, ...trip.ranking.labels])]
             : trip.ranking.labels;
@@ -153,6 +79,7 @@ function TripList({ trips = [], recommendation = null }) {
 
                 <div className="trip-list-price">
                   <strong>{formatPrice(trip.price.total)}</strong>
+                  {showTotalDelta && <Delta delta={deltas?.total} />}
                 </div>
               </div>
 
@@ -173,12 +100,14 @@ function TripList({ trips = [], recommendation = null }) {
                   <span>Usable Time</span>
 
                   <strong>{formatUsableHours(trip.travel.usableHours)}</strong>
+                  {showTimeDelta && <Delta delta={deltas?.time} />}
                 </div>
 
                 <div className="trip-metric">
                   <span>Cost per Hour</span>
 
                   <strong>{formatPrice(trip.price.perHour)}</strong>
+                  {showHourlyDelta && <Delta delta={deltas?.perHour} />}
                 </div>
               </div>
 
@@ -186,6 +115,7 @@ function TripList({ trips = [], recommendation = null }) {
               <div className="trip-flight-summary">
                 {/* Flight information */}
                 <div className="trip-flight-group">
+                  <span className="trip-summary-heading">Flights</span>
                   <FlightRow
                     flight={trip.travel.outbound}
                     direction="outbound"
@@ -196,23 +126,8 @@ function TripList({ trips = [], recommendation = null }) {
 
                 {/* Accommodation information */}
                 <div className="trip-accommodation-panel">
-                  <span className="trip-accommodation-label">
-                    Accommodation
-                  </span>
-
-                  <div className="trip-accommodation-row">
-                    <BedDouble size={16} aria-hidden="true" />
-
-                    <span className="trip-accommodation-name">
-                      {trip.accommodation.name}
-                    </span>
-
-                    {nights !== null && (
-                      <span className="trip-hotel-nights">
-                        {nights} {nights === 1 ? "night" : "nights"}
-                      </span>
-                    )}
-                  </div>
+                  <span className="trip-summary-heading">Accommodation</span>
+                  <AccommodationInfo trip={trip} />
                 </div>
               </div>
 

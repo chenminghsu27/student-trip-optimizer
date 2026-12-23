@@ -3,13 +3,14 @@
    ========================================== */
 
 .trip-list-section {
-  margin: 28px 0;
+  margin: 20px 0;
 }
 
 .trip-list-heading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
@@ -20,6 +21,7 @@
 }
 
 .trip-list-heading > span {
+  flex-shrink: 0;
   font-size: 13px;
   color: #64748b;
 }
@@ -110,8 +112,9 @@
 .trip-list-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 40px;
-  margin-top: 14px;
+  align-items: flex-start;
+  gap: 8px 32px;
+  margin-top: 12px;
 }
 
 .trip-metric {
@@ -139,9 +142,9 @@
 
 .trip-flight-summary {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  align-items: stretch;
+  gap: 0;
   margin-top: 12px;
   padding: 12px 0;
   border-top: 1px solid #e2e8f0;
@@ -153,6 +156,7 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  padding-right: 16px;
 }
 
 /* ==========================================
@@ -161,111 +165,156 @@
 
 .trip-flight-row {
   display: grid;
-  grid-template-columns:
-    16px
-    minmax(0, 100px)
-    14px
-    minmax(0, 100px)
-    minmax(0, 1fr);
+  grid-template-columns: 16px minmax(0, 1fr);
   align-items: center;
-  column-gap: 10px;
-  min-height: 24px;
+  gap: 8px;
 }
 
-.trip-flight-icon,
-.trip-flight-arrow {
+.trip-flight-icon {
   color: #64748b;
-  flex-shrink: 0;
 }
 
-.trip-flight-endpoint {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 500;
-  color: #334155;
+.flight-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.flight-route-endpoint,
+.flight-route-connection {
+  display: grid;
+  align-content: start;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.flight-route-endpoint:last-child {
+  text-align: right;
+}
+
+.flight-route-endpoint strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0f172a;
   font-variant-numeric: tabular-nums;
 }
 
-.trip-airport {
+.flight-route-endpoint sup,
+.flight-route-endpoint small {
+  font-size: 10px;
+}
+
+.flight-route-endpoint sup {
+  margin-left: 2px;
+}
+
+.flight-route-connection {
+  grid-template-rows: minmax(1.1em, auto) 10px minmax(1.1em, auto);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.flight-route-arrow {
+  display: flex;
+  align-items: center;
+}
+
+.flight-route-arrow::before {
+  content: "";
+  flex: 1;
+  border-top: 1px solid;
+}
+
+.flight-route-arrow::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: -6px;
+  border: solid;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+.trip-accommodation-panel {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.trip-summary-heading {
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.accommodation-info {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accommodation-info > svg {
+  margin-top: 2px;
+  color: #64748b;
+}
+
+.accommodation-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.accommodation-nightly {
+  margin-top: 8px;
   font-size: 13px;
   font-weight: 400;
   color: #64748b;
 }
 
-.trip-flight-endpoint sup {
-  margin-left: 2px;
-  font-size: 10px;
-  color: #64748b;
-}
-
-.trip-flight-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  min-width: 0;
-  font-size: 13px;
-  color: #64748b;
-  text-align: right;
-}
-
-.trip-flight-meta span {
-  white-space: nowrap;
-}
-
-.trip-meta-separator {
-  color: #94a3b8;
-}
-
-/* ==========================================
-   Accommodation
-   ========================================== */
-
-.trip-accommodation-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  padding-left: 24px;
-  border-left: 1px solid #e2e8f0;
-}
-
-.trip-accommodation-label {
-  font-size: 14px;
-  color: #64748b;
-}
-
-.trip-accommodation-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 24px;
-}
-
-.trip-accommodation-row > svg {
-  flex-shrink: 0;
-  color: #64748b;
-}
-
-.trip-accommodation-name {
-  flex: 1;
-  min-width: 0;
+.accommodation-nightly strong {
   font-size: 16px;
-  font-weight: 500;
-  color: #334155;
-  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: #0f172a;
 }
 
-.trip-hotel-nights {
-  flex-shrink: 0;
-  font-size: 14px;
+.trip-list-item .trip-delta {
+  display: block;
+  width: fit-content;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.trip-list-price .trip-delta {
+  margin-inline-start: auto;
+}
+
+.trip-list-item .trip-delta.is-favorable {
+  color: #166534;
+  background-color: #dcfce7;
+}
+
+.trip-list-item .trip-delta.is-unfavorable {
+  color: #b91c1c;
+  background-color: #fee2e2;
+}
+
+.trip-comparison-note {
+  margin: 4px 0 0;
+  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 400;
   color: #64748b;
 }
 
@@ -330,8 +379,8 @@
     border-top: 1px solid #f1f5f9;
   }
 
-  .trip-accommodation-label {
-    display: none;
+  .trip-flight-group {
+    padding-right: 0;
   }
 }
 
@@ -341,7 +390,7 @@
 
 @media (max-width: 600px) {
   .trip-list-item {
-    padding: 14px;
+    padding: 16px;
   }
 
   .trip-list-item .trip-list-date {
@@ -358,26 +407,6 @@
   }
 
   .trip-list-metrics {
-    gap: 12px 28px;
-  }
-
-  .trip-flight-row {
-    grid-template-columns:
-      14px
-      minmax(0, 1fr)
-      12px
-      minmax(0, 1fr)
-      minmax(0, 70px);
-    column-gap: 6px;
-  }
-
-  .trip-flight-meta {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-  }
-
-  .trip-meta-separator {
-    display: none;
+    gap: 8px 20px;
   }
 }
