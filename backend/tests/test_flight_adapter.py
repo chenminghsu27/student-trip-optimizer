@@ -9,6 +9,7 @@ def make_valid_offer(price=193):
     return {
         "type": "One way",
         "price": price,
+        "total_duration": 90,
         "flights": [
             {
                 "departure_airport": {
@@ -34,6 +35,10 @@ def test_adapt_one_way_flight():
         "price": 193.0,
         "departure": "2026-11-10 08:15",
         "arrival": "2026-11-10 09:45",
+        "departure_airport": "MEL",
+        "arrival_airport": "SYD",
+        "duration": 90,
+        "stops": 0,
     }
 
 
@@ -72,6 +77,7 @@ def test_adapt_connecting_flight():
     offer = {
         "type": "One way",
         "price": 250,
+        "total_duration": 240,
         "flights": [
             {
                 "departure_airport": {
@@ -102,6 +108,10 @@ def test_adapt_connecting_flight():
         "price": 250.0,
         "departure": "2026-11-10 08:00",
         "arrival": "2026-11-10 12:00",
+        "departure_airport": "MEL",
+        "arrival_airport": "SYD",
+        "duration": 240,
+        "stops": 1,
     }
 
 
@@ -140,3 +150,33 @@ def test_reject_missing_price():
 
     with pytest.raises(ValueError):
         adapt_flight_offer(offer)
+def test_adapt_flight_without_optional_metadata():
+    """Test compatibility when optional metadata is missing."""
+    offer = make_valid_offer()
+
+    del offer["total_duration"]
+    del offer["flights"][0]["departure_airport"]["id"]
+    del offer["flights"][0]["arrival_airport"]["id"]
+
+    result = adapt_flight_offer(offer)
+
+    assert result == {
+        "price": 193.0,
+        "departure": "2026-11-10 08:15",
+        "arrival": "2026-11-10 09:45",
+        "stops": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    "duration",
+    [None, 0, -90, "90", True, 90.5],
+)
+def test_ignore_invalid_duration(duration):
+    """Test ignoring invalid optional duration values."""
+    offer = make_valid_offer()
+    offer["total_duration"] = duration
+
+    result = adapt_flight_offer(offer)
+
+    assert "duration" not in result

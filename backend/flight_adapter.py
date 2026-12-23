@@ -36,8 +36,30 @@ def adapt_flight_offer(offer: dict) -> Flight:
     if departure_dt >= arrival_dt:
         raise ValueError("Flight arrival must be after departure")
 
-    return {
+    # Build the required flight data
+    flight: Flight = {
         "price": float(price),
         "departure": departure,
         "arrival": arrival,
     }
+
+    # Extract optional airport information
+    departure_airport = segments[0]["departure_airport"].get("id")
+    arrival_airport = segments[-1]["arrival_airport"].get("id")
+
+    if isinstance(departure_airport, str) and departure_airport.strip():
+        flight["departure_airport"] = departure_airport
+
+    if isinstance(arrival_airport, str) and arrival_airport.strip():
+        flight["arrival_airport"] = arrival_airport
+
+    # Total journey duration in minutes
+    duration = offer.get("total_duration")
+
+    if type(duration) is int and duration > 0:
+        flight["duration"] = duration
+
+    # Number of connections
+    flight["stops"] = len(segments) - 1
+
+    return flight

@@ -1,182 +1,181 @@
 .expanded-trip-details {
-  margin-top: 18px;
+  margin-top: 12px;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  padding: 0 20px;
+  padding: 0 14px;
   background: #fff;
+  text-align: left;
 }
 
-/* Equal-height travel sections */
-
-.trip-detail-block {
-  min-height: 110px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 20px;
-  padding: 15px 0;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.trip-detail-block h5,
-.trip-cost-block h5 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #0f172a;
-}
-
-/* Flight timeline */
-
-.flight-timeline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.flight-time {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.flight-time strong {
-  font-size: 1.5rem;
-  color: #0f172a;
-  line-height: 1.1;
-}
-
-.flight-time span,
-.flight-duration span,
-.hotel-info span,
-.hotel-price span {
-  color: #64748b;
-  font-size: 0.85rem;
-}
-
-.flight-arrival {
-  text-align: right;
-}
-
-.flight-duration {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: #64748b;
-}
-
-.flight-duration span:first-child {
-  font-size: 1.4rem;
-}
-
-/* Accommodation */
-
-.hotel-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-}
-
-.hotel-info,
-.hotel-price {
+.expanded-trip-details .trip-detail-block,
+.expanded-trip-details .trip-cost-block {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 12px 0;
 }
 
-.hotel-price {
-  align-items: flex-end;
-  text-align: right;
+.expanded-trip-details .trip-detail-block {
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.hotel-price strong {
-  font-size: 1.25rem;
+.expanded-trip-details .trip-detail-block h5,
+.expanded-trip-details .trip-cost-block h5 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
   color: #0f172a;
 }
 
-/* Cost breakdown */
-
-.trip-cost-block {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px 0;
-}
-
-.cost-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 0.9rem;
-}
-
-.cost-row span {
-  color: #64748b;
-}
-
-.cost-row strong {
-  color: #0f172a;
-}
-
-.cost-total {
-  border-top: 1px solid #e2e8f0;
-  padding-top: 18px;
-  align-items: center;
-  margin-left: auto;
-}
-
-.cost-total span {
-  font-weight: 1.5rem;
-  color: #0f172a;
-}
-
-.cost-total strong {
-  font-size: 1.5rem;
-}
-
-/* Responsive */
-
-@media (max-width: 600px) {
-  .expanded-trip-details {
-    padding: 0 14px;
-  }
-
-  .trip-detail-block {
-    min-height: 130px;
-  }
-
-  .flight-timeline {
-    gap: 8px;
-  }
-
-  .flight-time strong {
-    font-size: 1.35rem;
-  }
-
-  .flight-time span,
-  .flight-duration span {
-    font-size: 0.72rem;
-  }
-}
-.trip-detail-heading {
+.expanded-trip-details .trip-detail-heading,
+.expanded-trip-details .hotel-heading {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.trip-detail-heading svg,
-.hotel-heading svg {
+.expanded-trip-details .trip-detail-heading svg,
+.expanded-trip-details .hotel-heading svg {
   color: #6b7280;
   flex-shrink: 0;
 }
 
-.hotel-heading {
+.expanded-trip-details .flight-timeline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 104px) max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.expanded-trip-details .flight-time,
+.expanded-trip-details .flight-duration,
+.expanded-trip-details .flight-fare,
+.expanded-trip-details .hotel-info,
+.expanded-trip-details .hotel-price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.expanded-trip-details .flight-time strong,
+.expanded-trip-details .flight-fare strong,
+.expanded-trip-details .hotel-price strong {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.expanded-trip-details .flight-time strong {
+  font-size: 18px;
+}
+
+.expanded-trip-details .flight-time span,
+.expanded-trip-details .flight-duration span,
+.expanded-trip-details .flight-fare span,
+.expanded-trip-details .hotel-info span,
+.expanded-trip-details .hotel-price span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.expanded-trip-details .flight-arrival,
+.expanded-trip-details .flight-fare,
+.expanded-trip-details .hotel-price {
+  text-align: right;
+}
+
+.expanded-trip-details .flight-duration {
+  align-items: center;
+  text-align: center;
+}
+
+.expanded-trip-details .flight-route-arrow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  width: 100%;
+  height: 14px;
+}
+
+.expanded-trip-details .flight-route-arrow::before {
+  content: "";
+  flex: 1;
+  border-top: 1px solid;
+}
+
+.expanded-trip-details .flight-route-arrow::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: -6px;
+  border: solid;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+.expanded-trip-details .flight-meta:empty {
+  display: none;
+}
+
+.expanded-trip-details .hotel-row,
+.expanded-trip-details .cost-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.expanded-trip-details .hotel-info {
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.expanded-trip-details .hotel-price {
+  flex-shrink: 0;
+}
+
+.expanded-trip-details .cost-row {
+  font-size: 13px;
+}
+
+.expanded-trip-details .cost-row span {
+  color: #64748b;
+}
+
+.expanded-trip-details .cost-row strong,
+.expanded-trip-details .cost-total span {
+  color: #0f172a;
+}
+
+.expanded-trip-details .cost-total {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .expanded-trip-details {
+    padding: 0 10px;
+  }
+
+  .expanded-trip-details .flight-timeline {
+    grid-template-columns: max-content minmax(0, 104px) max-content;
+    gap: 4px;
+  }
+
+  .expanded-trip-details .flight-fare {
+    grid-column: 1 / -1;
+  }
+
+  .expanded-trip-details .hotel-row {
+    flex-wrap: wrap;
+  }
+
+  .expanded-trip-details .hotel-price {
+    margin-left: auto;
+  }
 }

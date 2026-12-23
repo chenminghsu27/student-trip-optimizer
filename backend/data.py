@@ -175,6 +175,24 @@ trips = [
     }
 ]
 # ------------------------------------------
+# Demo Flight Metadata
+# ------------------------------------------
+
+for trip in trips:
+    trip["outbound"].update({
+        "departure_airport": "MEL",
+        "arrival_airport": "SYD",
+        "duration": 90,
+        "stops": 0,
+    })
+
+    trip["return"].update({
+        "departure_airport": "SYD",
+        "arrival_airport": "MEL",
+        "duration": 90,
+        "stops": 0,
+    })
+# ------------------------------------------
 # Independent Flight Data
 # ------------------------------------------
 
