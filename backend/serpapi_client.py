@@ -1,12 +1,12 @@
 
-import os
 from datetime import date
 
-import requests
 from dotenv import load_dotenv
 
 from flight_adapter import adapt_flight_offer
 from models import Flight
+from provider_errors import InvalidListingError
+from serpapi import search_serpapi
 
 
 load_dotenv()
@@ -29,13 +29,8 @@ def search_one_way_flights(
 
     Raises:
         ValueError: If the search parameters are invalid.
-        RuntimeError: If the API key is missing or the API request fails.
+        ProviderError: If the API key is missing or the API request fails.
     """
-    api_key = os.getenv("SERPAPI_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("SERPAPI_API_KEY is not configured")
-
     if (
         len(departure_id) != 3
         or not departure_id.isalpha()
@@ -67,23 +62,9 @@ def search_one_way_flights(
         "currency": "AUD",
         "gl": "au",
         "hl": "en",
-        "api_key": api_key,
     }
 
-    try:
-        response = requests.get(
-            "https://serpapi.com/search.json",
-            params=params,
-            timeout=30,
-        )
-        response.raise_for_status()
-        data = response.json()
-
-    except (requests.RequestException, ValueError) as exc:
-        raise RuntimeError("SerpApi request failed") from exc
-
-    if "error" in data:
-        raise RuntimeError(f"SerpApi error: {data['error']}")
+    data = search_serpapi(params, ("best_flights", "other_flights"))
 
     offers = data.get("best_flights", []) + data.get("other_flights", [])
 
@@ -92,7 +73,7 @@ def search_one_way_flights(
     for offer in offers:
         try:
             flights.append(adapt_flight_offer(offer))
-        except (ValueError, KeyError, TypeError):
+        except InvalidListingError:
             continue
 
     return flights

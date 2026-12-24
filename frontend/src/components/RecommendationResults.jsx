@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { mapRecommendationResults, mapTrip } from "../utils/tripMapper";
-import RecommendationSummary, { CATEGORIES } from "./RecommendationSummary";
+import { CATEGORIES } from "../constants/recommendationCategories";
+import RecommendationSummary from "./RecommendationSummary";
 import TripList from "./TripList";
 
 // ------------------------------------------
@@ -63,8 +64,8 @@ function RecommendationResults({ results }) {
         <div className="empty-results" role="status">
           <h3>No matching trips found</h3>
           <p>
-            Try increasing your budget, allowing overnight flights, or adjusting
-            your departure and arrival times.
+            Try adjusting your budget or flight times, or allow overnight
+            flights. In Live Mode, you can also try different dates or airports.
           </p>
         </div>
       ) : (

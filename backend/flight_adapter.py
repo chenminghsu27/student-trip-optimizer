@@ -2,26 +2,33 @@ from datetime import datetime
 from math import isfinite
 
 from models import Flight
+from provider_errors import InvalidListingError
 
 
 def adapt_flight_offer(offer: dict) -> Flight:
     """Convert a SerpApi one-way offer into the internal Flight format."""
 
     if offer.get("type") != "One way":
-        raise ValueError("Expected a one-way flight offer")
+        raise InvalidListingError("Expected a one-way flight offer")
 
     segments = offer.get("flights")
 
-    if not isinstance(segments, list) or not segments:
-        raise ValueError("Flight offer has no valid segments")
+    if not isinstance(segments, list) or not segments or not all(
+        isinstance(segment, dict) for segment in segments
+    ):
+        raise InvalidListingError("Flight offer has no valid segments")
 
     price = offer.get("price")
 
     if isinstance(price, bool) or not isinstance(price, (int, float)):
-        raise ValueError("Invalid flight price")
+        raise InvalidListingError("Invalid flight price")
 
+    try:
+        price = float(price)
+    except OverflowError:
+        raise InvalidListingError("Invalid flight price") from None
     if not isfinite(price) or price < 0:
-        raise ValueError("Flight price must be finite and non-negative")
+        raise InvalidListingError("Flight price must be finite and non-negative")
 
     try:
         departure = segments[0]["departure_airport"]["time"]
@@ -30,15 +37,15 @@ def adapt_flight_offer(offer: dict) -> Flight:
         departure_dt = datetime.strptime(departure, "%Y-%m-%d %H:%M")
         arrival_dt = datetime.strptime(arrival, "%Y-%m-%d %H:%M")
 
-    except (KeyError, TypeError, ValueError, IndexError) as exc:
-        raise ValueError("Invalid flight time data") from exc
+    except (KeyError, TypeError, ValueError):
+        raise InvalidListingError("Invalid flight time data") from None
 
     if departure_dt >= arrival_dt:
-        raise ValueError("Flight arrival must be after departure")
+        raise InvalidListingError("Flight arrival must be after departure")
 
     # Build the required flight data
     flight: Flight = {
-        "price": float(price),
+        "price": price,
         "departure": departure,
         "arrival": arrival,
     }

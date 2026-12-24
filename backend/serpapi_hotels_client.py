@@ -1,13 +1,9 @@
 
-import os
-import requests
-
 from dotenv import load_dotenv
 from hotel_adapter import adapt_hotel_results
+from serpapi import search_serpapi
 
 load_dotenv()
-
-SERPAPI_URL = "https://serpapi.com/search.json"
 
 
 def search_hotels(
@@ -18,11 +14,6 @@ def search_hotels(
     max_results: int = 20,
 ) -> list[dict]:
     """Search Google Hotels and return normalized hotel data."""
-
-    api_key = os.getenv("SERPAPI_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("SERPAPI_API_KEY is missing.")
 
     if not 1 <= adults <= 8:
         raise ValueError("Adults must be between 1 and 8.")
@@ -48,22 +39,9 @@ def search_hotels(
         "currency": "AUD",
         "gl": "au",
         "hl": "en",
-        "api_key": api_key,
     }
 
-    response = requests.get(
-        SERPAPI_URL,
-        params=params,
-        timeout=30,
-    )
-    response.raise_for_status()
-
-    data = response.json()
-
-    if "error" in data:
-        raise RuntimeError(
-            f"SerpApi Google Hotels error: {data['error']}"
-        )
+    data = search_serpapi(params, ("properties",))
 
     hotels = adapt_hotel_results(
         data,

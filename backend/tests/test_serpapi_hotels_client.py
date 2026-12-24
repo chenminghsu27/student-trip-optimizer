@@ -4,9 +4,10 @@ from unittest.mock import Mock, patch
 import pytest
 
 from serpapi_hotels_client import search_hotels
+from provider_errors import ProviderResponseError
 
 
-@patch("serpapi_hotels_client.requests.get")
+@patch("serpapi.requests.get")
 @patch.dict("os.environ", {"SERPAPI_API_KEY": "test-key"})
 def test_search_hotels(mock_get):
     response = Mock()
@@ -59,7 +60,7 @@ def test_unsupported_destination(destination):
         )
 
 
-@patch("serpapi_hotels_client.requests.get")
+@patch("serpapi.requests.get")
 @patch.dict("os.environ", {"SERPAPI_API_KEY": "test-key"})
 def test_serpapi_error(mock_get):
     response = Mock()
@@ -69,7 +70,7 @@ def test_serpapi_error(mock_get):
 
     mock_get.return_value = response
 
-    with pytest.raises(RuntimeError):
+    with pytest.raises(ProviderResponseError, match="provider_error"):
         search_hotels(
             destination="SYD",
             check_in_date="2026-12-12",

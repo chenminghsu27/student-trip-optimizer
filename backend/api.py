@@ -8,6 +8,7 @@ from data import trips, hotels
 from recommendation_engine import generate_recommendations,generate_flight_itineraries
 from data_validator import validate_trips, validate_hotels
 from fastapi import HTTPException
+from provider_errors import ProviderError, ProviderTimeoutError
 from serpapi_client import search_one_way_flights
 from serpapi_hotels_client import search_hotels
 # ------------------------------------------
@@ -190,18 +191,22 @@ class RecommendationResponse(BaseModel):
 
 
 
+class LiveSearchError(ValueError):
+    """A user-correctable live search constraint."""
+
+
 def get_live_trip_data(
     preferences: TripPreferencesRequest,
 ) -> tuple[list[dict], list[dict]]:
     """Fetch and prepare real flights and hotels."""
 
     if preferences.adults != 1:
-        raise ValueError(
+        raise LiveSearchError(
             "Live Mode currently supports one traveller only."
         )
 
     if preferences.departure_date < date.today():
-        raise ValueError(
+        raise LiveSearchError(
             "Departure date cannot be in the past."
         )
 
@@ -217,6 +222,8 @@ def get_live_trip_data(
         destination,
         departure_date,
     )
+    if not outbound_flights:
+        return [], []
 
     # 2. Search return flights
     return_flights = search_one_way_flights(
@@ -224,28 +231,10 @@ def get_live_trip_data(
         origin,
         return_date,
     )
+    if not return_flights:
+        return [], []
 
-    # 3. Search hotels for the same dates
-    live_hotels = search_hotels(
-        destination=destination,
-        check_in_date=departure_date,
-        check_out_date=return_date,
-        adults=preferences.adults,
-        max_results=20,
-    )
-
-    # 4. Validate returned data
-    if not outbound_flights or not return_flights:
-        raise ValueError(
-            "No flights found for the selected dates."
-        )
-
-    if not live_hotels:
-        raise ValueError(
-            "No hotels found for the selected dates."
-        )
-
-    # 5. Limit candidate volume for MVP
+    # 3. Limit candidate volume for MVP
     # This is a price-first shortlist, not a global optimum.
     outbound_flights = sorted(
         outbound_flights,
@@ -257,24 +246,33 @@ def get_live_trip_data(
         key=lambda flight: flight["price"],
     )[:15]
 
-    live_hotels = sorted(
-        live_hotels,
-        key=lambda hotel: hotel["total_price"],
-    )[:10]
-
-    # 6. Generate round-trip flight itineraries
+    # 4. Generate round-trip flight itineraries
     itineraries = generate_flight_itineraries(
         outbound_flights,
         return_flights,
     )
 
     if not itineraries:
-        raise ValueError(
-            "No valid round-trip flight combinations found."
-        )
+        return [], []
 
-    # 7. Validate the final internal data
     validated_trips = validate_trips(itineraries)
+
+    # 5. Search hotels for the same dates
+    live_hotels = search_hotels(
+        destination=destination,
+        check_in_date=departure_date,
+        check_out_date=return_date,
+        adults=preferences.adults,
+        max_results=20,
+    )
+    if not live_hotels:
+        return [], []
+
+    live_hotels = sorted(
+        live_hotels,
+        key=lambda hotel: hotel["total_price"],
+    )[:10]
+
     validated_hotels = validate_hotels(live_hotels)
 
     return validated_trips, validated_hotels
@@ -297,6 +295,12 @@ def get_live_trip_data(
         },
         500: {
             "description": "Internal server error"
+        },
+        502: {
+            "description": "Travel provider unavailable"
+        },
+        504: {
+            "description": "Travel provider timeout"
         }
     }
 )
@@ -338,44 +342,39 @@ def get_recommendations(
             }
         )
 
-        
         if preferences.search_mode == "live":
-            try:
-                validated_trips, validated_hotels = (
-                    get_live_trip_data(preferences)
-                )
-            except RuntimeError as error:
-                logger.exception("External travel search failed")
+            validated_trips, validated_hotels = get_live_trip_data(preferences)
 
-                raise HTTPException(
-                    status_code=502,
-                    detail="Live travel search is temporarily unavailable.",
-                ) from error
-        else:
-            validated_trips = validate_trips(trips)
-            validated_hotels = validate_hotels(hotels)
+        try:
+            if preferences.search_mode == "demo":
+                validated_trips = validate_trips(trips)
+                validated_hotels = validate_hotels(hotels)
 
-
-        result = generate_recommendations(
-            validated_trips,
-            validated_hotels,
-            engine_preferences,
-        )
+            result = generate_recommendations(
+                validated_trips,
+                validated_hotels,
+                engine_preferences,
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from None
     except HTTPException:
         raise
-    except ValueError as error:
+    except LiveSearchError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
+    except ProviderTimeoutError as error:
+        logger.warning("Travel search failed provider=%s reason=%s", error.provider, error.reason)
         raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        ) from error
-
-    
-
+            status_code=504,
+            detail="Live travel search timed out. Please try again.",
+        ) from None
+    except ProviderError as error:
+        logger.warning("Travel search failed provider=%s reason=%s", error.provider, error.reason)
+        raise HTTPException(
+            status_code=502,
+            detail="Live travel search is temporarily unavailable.",
+        ) from None
     except Exception:
-        logger.exception(
-            "Unexpected recommendation engine error"
-        )
-
+        logger.error("Unexpected recommendation error")
         raise HTTPException(
             status_code=500,
             detail="Internal server error.",

@@ -1,3 +1,5 @@
+import { CATEGORIES } from "../constants/recommendationCategories.js";
+
 function formatTripName(trip) {
   const departure = trip.outbound.departure;
   const returnDate = trip.return.arrival;
@@ -22,12 +24,6 @@ function formatTripName(trip) {
 
   return `${startText} – ${endText}`;
 }
-
-const CATEGORIES = [
-  ["cheapest", "Cheapest"],
-  ["best_balance", "Best Balance"],
-  ["most_time", "Most Time"],
-];
 
 function validNumber(value, minimum = 0) {
   return (
@@ -68,9 +64,9 @@ export function mapTrip(trip, recommendations = {}) {
     return null;
   }
 
-  const labels = CATEGORIES.filter(([key]) =>
-    matchesRecommendation(trip, recommendations[key]),
-  ).map(([, label]) => label);
+  const labels = CATEGORIES.filter(({ id }) =>
+    matchesRecommendation(trip, recommendations[id]),
+  ).map(({ title }) => title);
 
   return {
     // Temporary ID until backend provides stable IDs

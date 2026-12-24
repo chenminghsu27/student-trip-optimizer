@@ -1,17 +1,39 @@
 
 from datetime import date, datetime
+from math import isfinite
+from urllib.parse import parse_qsl, urlsplit
+
 from models import Hotel
+from provider_errors import InvalidListingError
 
 
 def parse_hotel_time(value: str) -> str:
     """Convert Google Hotels time into HH:MM format."""
 
+    if not isinstance(value, str):
+        raise InvalidListingError("Invalid hotel time.")
+
     normalized = value.replace("\u202f", " ").replace("\xa0", " ")
 
-    return datetime.strptime(
-        normalized.strip(),
-        "%I:%M %p"
-    ).strftime("%H:%M")
+    try:
+        return datetime.strptime(normalized.strip(), "%I:%M %p").strftime("%H:%M")
+    except ValueError:
+        raise InvalidListingError("Invalid hotel time.") from None
+
+
+def safe_hotel_link(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        return False
+    return (
+        url.scheme in ("http", "https")
+        and bool(url.hostname)
+        and url.username is None
+        and not any(key.lower() == "api_key" for key, _ in parse_qsl(url.query))
+    )
 
 
 def adapt_hotel_property(
@@ -35,22 +57,32 @@ def adapt_hotel_property(
         raise ValueError("Adults must be positive.")
 
     if property_data.get("type") != "hotel":
-        raise ValueError("Property must be a hotel.")
+        raise InvalidListingError("Property must be a hotel.")
 
     nightly = property_data.get("rate_per_night", {})
     total = property_data.get("total_rate", {})
 
+    if not isinstance(nightly, dict) or not isinstance(total, dict):
+        raise InvalidListingError("Invalid hotel pricing.")
+
     nightly_price = nightly.get("extracted_lowest")
     total_price = total.get("extracted_lowest")
 
-    if nightly_price is None or total_price is None:
-        raise ValueError("Hotel pricing is missing.")
+    for price in (nightly_price, total_price):
+        if type(price) not in (int, float) or price <= 0:
+            raise InvalidListingError("Hotel prices must be finite and positive.")
+        try:
+            if not isfinite(price):
+                raise InvalidListingError("Hotel prices must be finite and positive.")
+        except OverflowError:
+            raise InvalidListingError("Invalid hotel pricing.") from None
 
-    if nightly_price <= 0 or total_price <= 0:
-        raise ValueError("Hotel prices must be positive.")
+    name = property_data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise InvalidListingError("Invalid hotel name.")
 
     hotel: Hotel = {
-        "name": property_data["name"],
+        "name": name,
         "price_per_night": float(nightly_price),
         "total_price": float(total_price),
         "check_in": parse_hotel_time(
@@ -65,20 +97,18 @@ def adapt_hotel_property(
         "currency": currency,
     }
 
-    if "overall_rating" in property_data:
-        hotel["rating"] = float(
-            property_data["overall_rating"]
-        )
+    rating = property_data.get("overall_rating")
+    if type(rating) in (float, int) and 0 <= rating <= 5:
+        hotel["rating"] = float(rating)
 
-    if "reviews" in property_data:
-        hotel["reviews"] = int(
-            property_data["reviews"]
-        )
+    reviews = property_data.get("reviews")
+    if type(reviews) is int and reviews >= 0:
+        hotel["reviews"] = reviews
 
-    if "property_token" in property_data:
+    if isinstance(property_data.get("property_token"), str):
         hotel["property_token"] = property_data["property_token"]
 
-    if "link" in property_data:
+    if safe_hotel_link(property_data.get("link")):
         hotel["link"] = property_data["link"]
 
     return hotel
@@ -104,7 +134,7 @@ def adapt_hotel_results(
                 adults,
                 currency,
             )
-        except (ValueError, KeyError, TypeError):
+        except InvalidListingError:
             continue
 
         hotels.append(hotel)

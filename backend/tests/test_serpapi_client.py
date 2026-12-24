@@ -5,6 +5,7 @@ from unittest.mock import Mock
 import pytest
 
 from serpapi_client import search_one_way_flights
+from provider_errors import ProviderError, ProviderResponseError
 
 
 FUTURE_DATE = (date.today() + timedelta(days=30)).isoformat()
@@ -52,7 +53,7 @@ def test_search_one_way_flights(monkeypatch):
 
     mock_get = Mock(return_value=mock_response)
 
-    monkeypatch.setattr("serpapi_client.requests.get", mock_get)
+    monkeypatch.setattr("serpapi.requests.get", mock_get)
 
     result = search_one_way_flights("MEL", "SYD", FUTURE_DATE)
 
@@ -73,7 +74,7 @@ def test_missing_api_key(monkeypatch):
     """Test rejecting requests without an API key."""
     monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
 
-    with pytest.raises(RuntimeError, match="not configured"):
+    with pytest.raises(ProviderError, match="missing_credentials"):
         search_one_way_flights("MEL", "SYD", FUTURE_DATE)
 
 
@@ -113,9 +114,9 @@ def test_api_error(monkeypatch):
     }
 
     monkeypatch.setattr(
-        "serpapi_client.requests.get",
+        "serpapi.requests.get",
         Mock(return_value=mock_response),
     )
 
-    with pytest.raises(RuntimeError, match="API limit reached"):
+    with pytest.raises(ProviderResponseError, match="provider_error"):
         search_one_way_flights("MEL", "SYD", FUTURE_DATE)
