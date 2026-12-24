@@ -1,20 +1,29 @@
+/* ==========================================
+   Compare Trips
+   ========================================== */
+
 .trip-list-section {
-  margin: 28px 0;
+  margin: 20px 0;
 }
 
 .trip-list-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
 .trip-list-heading h3 {
-  margin: 0 0 6px;
-  font-size: 1.35rem;
+  margin: 0;
+  font-size: 20px;
+  color: #0f172a;
 }
 
-.trip-list-heading p {
-  margin: 0;
+.trip-list-heading > span {
+  flex-shrink: 0;
+  font-size: 13px;
   color: #64748b;
-  font-size: 0.9rem;
 }
 
 .trip-list {
@@ -23,122 +32,381 @@
   gap: 12px;
 }
 
+/* ==========================================
+   Trip Card
+   ========================================== */
+
 .trip-list-item {
-  padding: 18px 20px;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 16px 20px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  background: #fff;
+  background: #ffffff;
+  transition: border-color 0.2s ease;
 }
+
+.trip-list-item:hover {
+  border-color: #94a3b8;
+}
+
+/* ==========================================
+   Date and Total Price
+   ========================================== */
 
 .trip-list-main {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
 }
 
-.trip-list-info {
+.trip-list-item .trip-list-date {
+  margin: 0;
+  padding: 0;
   min-width: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
 }
 
-.trip-list-info h4 {
-  margin: 0 0 10px;
-  font-size: 1rem;
-  overflow-wrap: anywhere;
+.trip-list-price {
+  flex-shrink: 0;
+  text-align: right;
 }
+
+.trip-list-price strong {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   Recommendation Labels
+   ========================================== */
 
 .trip-list-labels {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: 6px;
 }
 
 .trip-list-label {
+  display: inline-flex;
+  align-items: center;
   padding: 4px 8px;
+  border-radius: 5px;
   background: #eff6ff;
-  color: #1d4ed8;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.trip-list-price {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
-  gap: 4px;
-}
-
-.trip-list-price strong {
-  color: #0f172a;
-  font-size: 1.4rem;
-}
-
-.trip-list-price span {
-  color: #64748b;
-  font-size: 0.75rem;
-}
+/* ==========================================
+   Main Comparison Metrics
+   ========================================== */
 
 .trip-list-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 32px;
+  margin-top: 12px;
 }
 
-.trip-list-metrics > div {
+.trip-metric {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 
-.trip-list-metrics span {
-  font-size: 1rem;
+.trip-metric > span {
+  font-size: 12px;
   color: #64748b;
 }
 
-.trip-list-metrics strong {
-  font-size: 1.17rem;
+.trip-metric > strong {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   Flight and Accommodation Layout
+   ========================================== */
+
+.trip-flight-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  align-items: stretch;
+  gap: 0;
+  margin-top: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.trip-flight-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 16px;
+}
+
+/* ==========================================
+   Flight Information
+   ========================================== */
+
+.trip-flight-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.trip-flight-icon {
+  color: #64748b;
+}
+
+.flight-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.flight-route-endpoint,
+.flight-route-connection {
+  display: grid;
+  align-content: start;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.flight-route-endpoint:last-child {
+  text-align: right;
+}
+
+.flight-route-endpoint strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.flight-route-endpoint sup,
+.flight-route-endpoint small {
+  font-size: 10px;
+}
+
+.flight-route-endpoint sup {
+  margin-left: 2px;
+}
+
+.flight-route-connection {
+  grid-template-rows: minmax(1.1em, auto) 10px minmax(1.1em, auto);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.flight-route-arrow {
+  display: flex;
+  align-items: center;
+}
+
+.flight-route-arrow::before {
+  content: "";
+  flex: 1;
+  border-top: 1px solid;
+}
+
+.flight-route-arrow::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: -6px;
+  border: solid;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+.trip-accommodation-panel {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.trip-summary-heading {
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.accommodation-info {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accommodation-info > svg {
+  margin-top: 2px;
+  color: #64748b;
+}
+
+.accommodation-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.accommodation-nightly {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.accommodation-nightly strong {
+  font-size: 16px;
+  font-weight: 600;
   color: #0f172a;
 }
 
-@media (max-width: 600px) {
-  .trip-list-item {
-    padding: 14px;
-  }
-
-  .trip-list-price strong {
-    font-size: 1.15rem;
-  }
-
-  .trip-list-main {
-    gap: 10px;
-  }
-}
-
-.trip-details-toggle {
+.trip-list-item .trip-delta {
   display: block;
-  width: 100%;
-  margin-top: 16px;
-  padding: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  color: #1d4ed8;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
+  width: fit-content;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.25;
 }
 
-.trip-details-toggle:hover {
-  background: #eff6ff;
+.trip-list-price .trip-delta {
+  margin-inline-start: auto;
+}
+
+.trip-list-item .trip-delta.is-favorable {
+  color: #166534;
+  background-color: #dcfce7;
+}
+
+.trip-list-item .trip-delta.is-unfavorable {
+  color: #b91c1c;
+  background-color: #fee2e2;
+}
+
+.trip-comparison-note {
+  margin: 4px 0 0;
+  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* ==========================================
+   View Details
+   ========================================== */
+
+.trip-list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.trip-list-item .trip-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  margin: 0;
+  padding: 5px 0 5px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: #2563eb;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trip-list-item .trip-details-toggle:hover {
+  background: transparent;
+  color: #1d4ed8;
 }
 
 .trip-details-toggle:focus-visible {
   outline: 2px solid #2563eb;
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+.trip-list-item .expanded-trip-details {
+  margin-top: 12px;
+}
+
+/* ==========================================
+   Tablet Layout
+   ========================================== */
+
+@media (max-width: 768px) {
+  .trip-flight-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .trip-accommodation-panel {
+    border-left: none;
+    padding-left: 0;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .trip-flight-group {
+    padding-right: 0;
+  }
+}
+
+/* ==========================================
+   Mobile Layout
+   ========================================== */
+
+@media (max-width: 600px) {
+  .trip-list-item {
+    padding: 16px;
+  }
+
+  .trip-list-item .trip-list-date {
+    font-size: 17px;
+  }
+
+  .trip-list-price strong {
+    font-size: 20px;
+  }
+
+  .trip-list-main {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .trip-list-metrics {
+    gap: 8px 20px;
+  }
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { mapRecommendationResults } from "../utils/tripMapper";
-import RecommendationSummary from "./RecommendationSummary";
+import { mapRecommendationResults, mapTrip } from "../utils/tripMapper";
+import RecommendationSummary, { CATEGORIES } from "./RecommendationSummary";
 import TripList from "./TripList";
 
 // ------------------------------------------
@@ -12,15 +12,24 @@ import TripList from "./TripList";
 
 function RecommendationResults({ results }) {
   const [sortBy, setSortBy] = useState("recommended");
+  const [selectedCategory, setSelectedCategory] = useState("best_balance");
 
   const { trips: mappedTrips, recommendations } =
     mapRecommendationResults(results);
+
+  const options = CATEGORIES.map((category) => ({
+    ...category,
+    trip: mapTrip(recommendations[category.id], recommendations),
+  })).filter((option) => option.trip);
+  const selected =
+    options.find((option) => option.id === selectedCategory) ?? options[0];
+  const comparisonTrips = mappedTrips.filter((trip) => trip.id !== selected?.trip.id);
 
   // ------------------------------------------
   // Sort Trips
   // ------------------------------------------
 
-  const sortedTrips = [...mappedTrips].sort((a, b) => {
+  const sortedTrips = comparisonTrips.sort((a, b) => {
     switch (sortBy) {
       case "price":
         return a.price.total - b.price.total;
@@ -36,9 +45,7 @@ function RecommendationResults({ results }) {
     }
   });
 
-  const hasRecommendations = Object.values(recommendations).some(Boolean);
-
-  const hasResults = mappedTrips.length > 0 || hasRecommendations;
+  const hasResults = mappedTrips.length > 0 || Boolean(selected);
 
   // ------------------------------------------
   // Render Results
@@ -49,7 +56,7 @@ function RecommendationResults({ results }) {
       <div className="results-heading">
         <h2>Your Trip Recommendations</h2>
 
-        <p>{mappedTrips.length} travel options available for comparison.</p>
+        <p>{comparisonTrips.length} travel options available for comparison.</p>
       </div>
 
       {!hasResults ? (
@@ -62,9 +69,13 @@ function RecommendationResults({ results }) {
         </div>
       ) : (
         <>
-          <RecommendationSummary recommendations={recommendations} />
+          <RecommendationSummary
+            options={options}
+            selected={selected}
+            onSelect={setSelectedCategory}
+          />
 
-          {mappedTrips.length > 0 && (
+          {comparisonTrips.length > 0 && (
             <>
               <div className="sorting-controls">
                 <label htmlFor="sortBy">Sort By</label>
@@ -81,7 +92,7 @@ function RecommendationResults({ results }) {
                 </select>
               </div>
 
-              <TripList trips={sortedTrips} />
+              <TripList trips={sortedTrips} baseline={selected} />
             </>
           )}
         </>

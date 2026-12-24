@@ -12,6 +12,11 @@ class Flight(TypedDict):
     price: float
     departure: str
     arrival: str
+    # Optional flight metadata
+    departure_airport: NotRequired[str]
+    arrival_airport: NotRequired[str]
+    duration: NotRequired[int]
+    stops: NotRequired[int]
 
 
 # ------------------------------------------

@@ -535,7 +535,8 @@
 }
 
 .search-page-container .results-container {
-  margin-top: 40px;
+  max-width: 1100px;
+  margin: 32px auto 0;
 }
 .value-time-group {
   max-width: 100%;

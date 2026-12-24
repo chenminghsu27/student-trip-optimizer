@@ -1,5 +1,15 @@
 .recommendation-summary {
-  margin: 28px 0 36px;
+  margin: 20px 0 24px;
+}
+
+.recommendation-summary .trip-list-item {
+  background: #f5f9ff;
+  border-color: #bfdbfe;
+}
+
+.recommendation-summary .trip-metric > strong {
+  font-size: 20px;
+  color: #1d4ed8;
 }
 
 .recommendation-summary h2 {
@@ -22,7 +32,7 @@
 .recommendation-tab {
   flex: 1;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
@@ -55,7 +65,7 @@
 /* Featured recommendation */
 
 .recommendation-featured {
-  padding: 26px;
+  padding: 16px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
@@ -69,7 +79,7 @@
 }
 
 .recommendation-trip-name {
-  margin: 0 0 24px;
+  margin: 0 0 10px;
   font-size: 0.9rem;
   color: #64748b;
 }
@@ -77,40 +87,46 @@
 .recommendation-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .recommendation-metrics > div {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
-  padding: 18px;
+  padding: 6px 10px;
   background: #f8fafc;
   border-radius: 12px;
 }
 
 .recommendation-metrics span {
   color: #64748b;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }
 
 .recommendation-metrics strong {
   color: #0f172a;
-  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
-  font-weight: 750;
+  font-size: 1rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.recommendation-total {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Explanation */
 
 .recommendation-explanation-toggle {
   padding: 0;
+  margin-right: auto;
   background: transparent;
   border: none;
   color: #2563eb;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -143,29 +159,20 @@
   }
 
   .recommendation-featured {
-    padding: 18px;
-  }
-
-  .recommendation-metrics {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .recommendation-metrics > div {
-    padding: 14px;
+    padding: 12px;
   }
 }
 /* Expandable trip details */
 
 .recommendation-details-section {
-  margin-top: 20px;
-  padding-top: 18px;
+  margin-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid #e2e8f0;
 }
 
 .recommendation-details-toggle {
   width: 100%;
-  padding: 12px 16px;
+  padding: 8px 12px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   background: #ffffff;

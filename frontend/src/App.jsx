@@ -238,7 +238,19 @@ function App() {
 
                 <form onSubmit={handleSubmit}>
                   {/* V7.4 — Search Mode */}
+                  <div className="form-group">
+                    <label htmlFor="search_mode">Search Mode</label>
 
+                    <select
+                      id="search_mode"
+                      name="search_mode"
+                      value={preferences.search_mode}
+                      onChange={handleChange}
+                    >
+                      <option value="demo">Demo — Sample Data</option>
+                      <option value="live">Live — Real Flights & Hotels</option>
+                    </select>
+                  </div>
                   <div className="form-group">
                     <label htmlFor="origin">Origin Airport</label>
                     <select

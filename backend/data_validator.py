@@ -4,9 +4,29 @@ from pydantic import BaseModel, Field, model_validator, ConfigDict
 
 
 class FlightData(BaseModel):
-    price: float = Field(ge=0)
+    price: float = Field(ge=0, allow_inf_nan=False)
     departure: datetime
     arrival: datetime
+
+    # Optional flight metadata
+    departure_airport: str | None = Field(
+        default=None,
+        min_length=1,
+    )
+    arrival_airport: str | None = Field(
+        default=None,
+        min_length=1,
+    )
+    duration: int | None = Field(
+        default=None,
+        gt=0,
+        strict=True,
+    )
+    stops: int | None = Field(
+        default=None,
+        ge=0,
+        strict=True,
+    )
 
     @model_validator(mode="after")
     def validate_flight_times(self):
@@ -75,6 +95,25 @@ class HotelData(BaseModel):
 
 
 
+def serialize_flight(flight: FlightData) -> dict:
+    """Serialize validated flight data while preserving metadata."""
+
+    flight_data = flight.model_dump(
+        mode="json",
+        exclude_none=True,
+    )
+
+    flight_data["departure"] = flight.departure.strftime(
+        "%Y-%m-%d %H:%M"
+    )
+
+    flight_data["arrival"] = flight.arrival.strftime(
+        "%Y-%m-%d %H:%M"
+    )
+
+    return flight_data
+
+
 def validate_trips(raw_trips):
     validated = []
 
@@ -87,24 +126,8 @@ def validate_trips(raw_trips):
 
         validated.append({
             "name": trip.name,
-            "outbound": {
-                "price": trip.outbound.price,
-                "departure": trip.outbound.departure.strftime(
-                    "%Y-%m-%d %H:%M"
-                ),
-                "arrival": trip.outbound.arrival.strftime(
-                    "%Y-%m-%d %H:%M"
-                ),
-            },
-            "return": {
-                "price": trip.return_flight.price,
-                "departure": trip.return_flight.departure.strftime(
-                    "%Y-%m-%d %H:%M"
-                ),
-                "arrival": trip.return_flight.arrival.strftime(
-                    "%Y-%m-%d %H:%M"
-                ),
-            },
+            "outbound": serialize_flight(trip.outbound),
+            "return": serialize_flight(trip.return_flight),
         })
 
     return validated
