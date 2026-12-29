@@ -165,24 +165,40 @@ cd backend
 python -m pytest -q
 ```
 
-**Latest verified local result: 92 tests passed.**
+**Latest verified local result: 237 tests passed.**
 
 The tests cover pricing calculations, recommendation behaviour, data validation, API responses, and regression scenarios.
+
+## Flight metadata and live verification
+
+Demo Mode uses simulated schedules, fares and airline details. Live Mode uses
+SerpApi Google Flights and Google Hotels. Flight summaries show the carrier,
+flight number and logo when available. Connecting flights have expandable
+segments in itinerary order. Missing or unsupported logos use a plane icon.
+
+One live Google Flights search for MEL → SYD on 28 January 2027 returned
+71 direct offers, all typed `One way`. The adapter accepted all 71. Airline
+names, flight numbers, logo URLs, airport codes, timestamps and durations
+survived serialization and frontend mapping without mismatches. All logo
+URLs passed both allowlists. The mapper check used local placeholders for the
+return flight and hotel. It did not fetch images or verify an entire booking.
+
+Connecting flights, missing metadata and rejected logo formats were tested
+with fixtures only. The logo policy accepts HTTPS Google-hosted airline PNGs
+on the approved path. Other formats fall back to the plane icon.
 
 ## ⚠️ Current Limitations
 
 This project is currently a demonstration MVP.
 
-- Flight and accommodation information comes from predefined mock data.
+- Live searches use exact dates and a price-first shortlist of 15 flights per leg and 10 hotels.
 - The demonstration search currently supports Melbourne (MEL) to Sydney (SYD), 10–13 November 2026.
 - Recommendations are designed for individual travellers.
-- Real-time flight prices, accommodation availability, and bookings are not yet supported.
+- Live prices and availability can change. The app does not confirm availability or book trips.
 
 ## 🗺️ Future Improvements
 
-- Integrate live flight data through an external API.
 - Support additional destinations and flexible travel dates.
-- Integrate real accommodation pricing and availability.
 - Improve filtering and recommendation explanations.
 - Deploy the frontend and backend for public access.
 

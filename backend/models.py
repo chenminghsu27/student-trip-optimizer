@@ -7,6 +7,17 @@ from typing import TypedDict, NotRequired
 # for a single flight.
 # ------------------------------------------
 
+class FlightSegment(TypedDict, total=False):
+    airline: str
+    flight_number: str
+    airline_logo: str
+    departure_airport: str
+    departure: str
+    arrival_airport: str
+    arrival: str
+    duration: int
+
+
 class Flight(TypedDict):
 
     price: float
@@ -17,6 +28,7 @@ class Flight(TypedDict):
     arrival_airport: NotRequired[str]
     duration: NotRequired[int]
     stops: NotRequired[int]
+    segments: NotRequired[list[FlightSegment]]
 
 
 # ------------------------------------------

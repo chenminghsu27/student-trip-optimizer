@@ -1,8 +1,43 @@
 from datetime import datetime
 from math import isfinite
+import re
 
-from models import Flight
+from models import Flight, FlightSegment
 from provider_errors import InvalidListingError
+
+
+def normalize_segment(raw: dict) -> FlightSegment:
+    segment: FlightSegment = {}
+    for field in ("airline", "flight_number"):
+        value = raw.get(field)
+        if isinstance(value, str) and value.strip():
+            segment[field] = value.strip()
+
+    logo = raw.get("airline_logo")
+    if isinstance(logo, str) and re.fullmatch(
+        r"https://www\.gstatic\.com/flights/airline_logos/\d+px/[A-Za-z0-9_-]+\.png", logo
+    ):
+        segment["airline_logo"] = logo
+
+    for endpoint in ("departure", "arrival"):
+        airport = raw.get(f"{endpoint}_airport")
+        if not isinstance(airport, dict):
+            continue
+        code = airport.get("id")
+        if isinstance(code, str) and code.strip():
+            segment[f"{endpoint}_airport"] = code.strip()
+        timestamp = airport.get("time")
+        if isinstance(timestamp, str):
+            try:
+                datetime.strptime(timestamp, "%Y-%m-%d %H:%M")
+            except ValueError:
+                continue
+            segment[endpoint] = timestamp
+
+    duration = raw.get("duration")
+    if type(duration) is int and duration > 0:
+        segment["duration"] = duration
+    return segment
 
 
 def adapt_flight_offer(offer: dict) -> Flight:
@@ -68,5 +103,6 @@ def adapt_flight_offer(offer: dict) -> Flight:
 
     # Number of connections
     flight["stops"] = len(segments) - 1
+    flight["segments"] = [normalize_segment(segment) for segment in segments]
 
     return flight

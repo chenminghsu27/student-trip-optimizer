@@ -120,6 +120,41 @@ def test_live_recommendations_success(mock_flights, mock_hotels):
     )
 
 
+@patch("api.search_hotels")
+@patch("api.search_one_way_flights")
+def test_live_segments_preserve_recommendations(mock_flights, mock_hotels):
+    mock_hotels.return_value = [make_hotel()]
+    mock_flights.side_effect = mock_flight_search
+    legacy = client.post("/recommendations", json=make_preferences()).json()
+
+    def with_segments(*args):
+        flights = mock_flight_search(*args)
+        for flight in flights:
+            flight["segments"] = [{
+                "airline": "Test Airline", "flight_number": "TA 123",
+                "departure": flight["departure"], "arrival": flight["arrival"],
+                "duration": 90,
+            }]
+        return flights
+
+    mock_flights.side_effect = with_segments
+    response = client.post("/recommendations", json=make_preferences())
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"] == legacy["meta"]
+    for group, entries in body["data"].items():
+        trips = entries.values() if group == "recommendations" else entries
+        for trip in trips:
+            for direction in ("outbound", "return"):
+                flight = trip[direction]
+                assert flight.pop("segments") == [{
+                    "airline": "Test Airline", "flight_number": "TA 123",
+                    "departure": flight["departure"], "arrival": flight["arrival"],
+                    "duration": 90,
+                }]
+    assert body == legacy
+
+
 def assert_empty_success(response):
     assert response.status_code == 200
     assert response.json() == {

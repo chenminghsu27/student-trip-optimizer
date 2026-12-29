@@ -1,9 +1,25 @@
 
 from datetime import datetime, date
-from pydantic import BaseModel, Field, model_validator, ConfigDict
+from pydantic import BaseModel, Field, model_validator, ConfigDict, field_serializer
+
+
+class FlightSegmentData(BaseModel):
+    airline: str | None = None
+    flight_number: str | None = None
+    airline_logo: str | None = None
+    departure_airport: str | None = None
+    departure: datetime | None = None
+    arrival_airport: str | None = None
+    arrival: datetime | None = None
+    duration: int | None = Field(default=None, gt=0, strict=True)
+
+    @field_serializer("departure", "arrival", when_used="json-unless-none")
+    def serialize_time(self, value: datetime) -> str:
+        return value.strftime("%Y-%m-%d %H:%M")
 
 
 class FlightData(BaseModel):
+    segments: list[FlightSegmentData] | None = None
     price: float = Field(ge=0, allow_inf_nan=False)
     departure: datetime
     arrival: datetime

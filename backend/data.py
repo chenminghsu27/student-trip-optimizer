@@ -178,20 +178,55 @@ trips = [
 # Demo Flight Metadata
 # ------------------------------------------
 
-for trip in trips:
-    trip["outbound"].update({
-        "departure_airport": "MEL",
-        "arrival_airport": "SYD",
-        "duration": 90,
-        "stops": 0,
-    })
+DEMO_AIRLINES = {
+    "QF": ("Qantas", "https://www.gstatic.com/flights/airline_logos/70px/QF.png"),
+    "VA": ("Virgin Australia", "https://www.gstatic.com/flights/airline_logos/70px/VA.png"),
+    "JQ": ("Jetstar", None),
+}
 
-    trip["return"].update({
-        "departure_airport": "SYD",
-        "arrival_airport": "MEL",
+DEMO_FLIGHT_NUMBERS = {
+    "Trip A": ("QF 400", "QF 491"),
+    "Trip B": ("VA 819", "VA 886"),
+    "Trip C": ("JQ 534", "JQ 501"),
+    "Trip D": ("QF 404", "VA 896"),
+    "Trip E": ("VA 811", "JQ 523"),
+    "Trip F": ("JQ 530", "JQ 507"),
+    "Trip G": ("QF 402", "QF 497"),
+    "Trip H": ("VA 839", "VA 874"),
+    "Trip I": ("QF 426", "QF 493"),
+    "Trip J": ("JQ 520", "VA 862"),
+    "Trip K": ("VA 801", "QF 495"),
+    "Trip L": ("QF 442", "JQ 537"),
+}
+
+
+def add_demo_segment(flight, origin, destination, flight_number):
+    """Attach a simulated direct service to the existing demo schedule."""
+    airline, logo = DEMO_AIRLINES[flight_number.split()[0]]
+    flight.update({
+        "departure_airport": origin,
+        "arrival_airport": destination,
         "duration": 90,
         "stops": 0,
     })
+    segment = {
+        "airline": airline,
+        "flight_number": flight_number,
+        "departure_airport": flight["departure_airport"],
+        "arrival_airport": flight["arrival_airport"],
+        "departure": flight["departure"],
+        "arrival": flight["arrival"],
+        "duration": flight["duration"],
+    }
+    if logo:
+        segment["airline_logo"] = logo
+    flight["segments"] = [segment]
+
+
+for trip in trips:
+    outbound_number, return_number = DEMO_FLIGHT_NUMBERS[trip["name"]]
+    add_demo_segment(trip["outbound"], "MEL", "SYD", outbound_number)
+    add_demo_segment(trip["return"], "SYD", "MEL", return_number)
 # ------------------------------------------
 # Independent Flight Data
 # ------------------------------------------

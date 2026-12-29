@@ -1,29 +1,15 @@
 import { useState } from "react";
 import {
-  PlaneTakeoff,
-  PlaneLanding,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
 
 import TripDetails from "./TripDetails";
-import FlightRoute from "./FlightRoute";
+import FlightMetadata from "./FlightMetadata";
 import AccommodationInfo from "./AccommodationInfo";
 import { formatPrice, getTripDeltas } from "../utils/tripPrices";
 import { formatUsableHours } from "../utils/formatTime";
 import "./TripList.css";
-
-function FlightRow({ flight, direction }) {
-  const Icon = direction === "outbound" ? PlaneTakeoff : PlaneLanding;
-
-  return (
-    <div className="trip-flight-row">
-      <Icon size={16} className="trip-flight-icon"
-        aria-label={direction === "outbound" ? "Outbound" : "Return"} />
-      <FlightRoute flight={flight} />
-    </div>
-  );
-}
 
 function Delta({ delta }) {
   if (!delta) return null;
@@ -116,12 +102,12 @@ function TripList({ trips = [], recommendation = null, baseline = null }) {
                 {/* Flight information */}
                 <div className="trip-flight-group">
                   <span className="trip-summary-heading">Flights</span>
-                  <FlightRow
+                  <FlightMetadata
                     flight={trip.travel.outbound}
                     direction="outbound"
                   />
 
-                  <FlightRow flight={trip.travel.inbound} direction="inbound" />
+                  <FlightMetadata flight={trip.travel.inbound} direction="inbound" />
                 </div>
 
                 {/* Accommodation information */}
