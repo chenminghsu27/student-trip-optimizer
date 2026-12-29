@@ -1,0 +1,145 @@
+.navbar:has(.trip-navigation),
+.trip-navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.trip-navigation {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.trip-navigation a {
+  color: #475569;
+  text-decoration: none;
+}
+
+.trip-navigation a[aria-current],
+.trip-navigation a:hover {
+  color: #2563eb;
+}
+
+.explore-page {
+  min-width: 0;
+}
+
+.explore-page .results-container:focus {
+  outline: none;
+}
+
+.explore-page .availability-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.explore-page .candidate-count {
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 22px;
+}
+
+.explore-page .fare-chart h2 {
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.explore-page .fare-scroll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(100px, 1fr);
+  grid-template-rows: auto auto;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 4px 16px;
+}
+
+.explore-page .fare-scroll button {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  padding: 10px 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.explore-page .fare-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.explore-page .fare-scroll strong {
+  font-size: 14px;
+}
+
+.explore-page .fare-dates span {
+  display: block;
+  white-space: nowrap;
+}
+
+@media (min-width: 1100px) {
+  .explore-page .fare-scroll {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .explore-page .fare-scroll button {
+    min-width: 0;
+    padding-inline: 1px;
+  }
+
+  .explore-page .fare-scroll button:disabled strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.explore-page .fare-bar {
+  flex-shrink: 0;
+  background: #94a3b8;
+  width: 44%;
+  border-radius: 5px 5px 0 0;
+}
+
+.explore-page .lowest-fare strong {
+  color: #166534;
+}
+
+.explore-page .lowest-fare .fare-bar {
+  background: #16a34a;
+}
+
+.explore-page .fare-scroll button:disabled {
+  cursor: default;
+  color: #64748b;
+}
+
+.explore-page .fare-scroll button:enabled:hover {
+  background: #eff6ff;
+}
+
+.explore-page .fare-scroll button:focus-visible,
+.trip-navigation a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .search-page-container.explore-page {
+    padding: 20px 16px;
+  }
+
+  .explore-page .availability-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

@@ -5,6 +5,8 @@ from typing import Literal
 from datetime import datetime, date
 from pydantic import BaseModel, Field, field_validator, model_validator
 from data import trips, hotels
+from flight_calendar import Availability, CalendarRequest, CalendarResponse, search_calendar
+from flexible_demo import demo_itineraries
 from recommendation_engine import generate_recommendations,generate_flight_itineraries
 from data_validator import validate_trips, validate_hotels
 from fastapi import HTTPException
@@ -102,6 +104,7 @@ class TripPreferencesRequest(BaseModel):
 
     departure_date: date
     return_date: date
+    availability: Availability | None = None
 
     # Existing preferences
     max_budget: float = Field(gt=0)
@@ -145,6 +148,8 @@ class TripPreferencesRequest(BaseModel):
                 "Return date must be after departure date."
             )
 
+        if self.availability and (self.departure_date, self.return_date) not in self.availability.pairs():
+            raise ValueError("Selected dates must match the window and trip duration.")
         return self
 
 # ------------------------------------------
@@ -195,6 +200,26 @@ class LiveSearchError(ValueError):
     """A user-correctable live search constraint."""
 
 
+def within_window(flight: dict, window: Availability | None) -> bool:
+    return window is None or all(
+        window.available_from <= datetime.fromisoformat(flight[field]).date() <= window.available_until
+        for field in ("departure", "arrival")
+    )
+
+
+@app.post("/calendar", response_model=CalendarResponse)
+def get_calendar(request: CalendarRequest):
+    try:
+        return search_calendar(request)
+    except ProviderTimeoutError:
+        raise HTTPException(504, "Calendar search timed out. Please try again.") from None
+    except ProviderError:
+        raise HTTPException(502, "Calendar prices are temporarily unavailable.") from None
+    except Exception:
+        logger.error("Unexpected calendar search error")
+        raise HTTPException(500, "Internal server error.") from None
+
+
 def get_live_trip_data(
     preferences: TripPreferencesRequest,
 ) -> tuple[list[dict], list[dict]]:
@@ -222,6 +247,9 @@ def get_live_trip_data(
         destination,
         departure_date,
     )
+    outbound_flights = [
+        flight for flight in outbound_flights if within_window(flight, preferences.availability)
+    ]
     if not outbound_flights:
         return [], []
 
@@ -231,6 +259,9 @@ def get_live_trip_data(
         origin,
         return_date,
     )
+    return_flights = [
+        flight for flight in return_flights if within_window(flight, preferences.availability)
+    ]
     if not return_flights:
         return [], []
 
@@ -317,8 +348,10 @@ def get_recommendations(
     is_demo_search = (
         preferences.origin == demo_origin
         and preferences.destination == demo_destination
-        and preferences.departure_date == demo_departure
-        and preferences.return_date == demo_return
+        and (
+            preferences.availability is not None
+            or (preferences.departure_date == demo_departure and preferences.return_date == demo_return)
+        )
     )
 
     if preferences.search_mode == "demo" and not is_demo_search:
@@ -339,6 +372,7 @@ def get_recommendations(
                 "destination",
                 "departure_date",
                 "return_date",
+                "availability",
             }
         )
 
@@ -347,7 +381,15 @@ def get_recommendations(
 
         try:
             if preferences.search_mode == "demo":
-                validated_trips = validate_trips(trips)
+                demo_trips = trips
+                if preferences.availability:
+                    demo_trips = demo_itineraries(preferences.departure_date, preferences.return_date)
+                    demo_trips = [
+                        trip for trip in demo_trips
+                        if within_window(trip["outbound"], preferences.availability)
+                        and within_window(trip["return"], preferences.availability)
+                    ]
+                validated_trips = validate_trips(demo_trips)
                 validated_hotels = validate_hotels(hotels)
 
             result = generate_recommendations(

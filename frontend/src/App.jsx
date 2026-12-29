@@ -1,9 +1,10 @@
 import { useState } from "react";
 import "./App.css";
 import RecommendationResults from "./components/RecommendationResults";
-import { CircleHelp } from "lucide-react";
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+import TravelFields from "./components/TravelFields";
+import ExploreDates from "./components/ExploreDates";
+import { defaultPreferences, updatePreference, requestRecommendations } from "./utils/search";
+import "./components/ExploreDates.css";
 // ------------------------------------------
 // Student Trip Optimizer
 // Allow users to enter their travel
@@ -20,38 +21,18 @@ function App() {
   const [error, setError] = useState("");
   const [results, setResults] = useState(null);
   const [preferences, setPreferences] = useState({
-    search_mode: "demo",
-    adults: 1,
-    origin: "MEL",
-    destination: "SYD",
+    ...defaultPreferences,
     departure_date: "2026-11-10",
     return_date: "2026-11-13",
-    max_budget: 500,
-    earliest_departure: "07:00",
-    latest_arrival: "23:00",
-    allow_overnight_flights: false,
-    travel_style: "balanced",
-    value_of_time: "",
   });
+  const explore = window.location.pathname.replace(/\/$/, "") === "/explore";
 
   // ------------------------------------------
   // Handle Input Changes
   // ------------------------------------------
 
   function handleChange(event) {
-    const { name, value, type, checked } = event.target;
-
-    setPreferences((previous) => ({
-      ...previous,
-      [name]:
-        type === "checkbox"
-          ? checked
-          : type === "number"
-            ? value === ""
-              ? ""
-              : Number(value)
-            : value,
-    }));
+    updatePreference(event, setPreferences);
   }
 
   // ------------------------------------------
@@ -155,40 +136,7 @@ function App() {
       // Keep the same API URL and request payload
       // that worked in V6.2.
 
-      const response = await fetch(`${API_BASE_URL}/recommendations`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...preferences,
-          adults: 1,
-          travel_style: "balanced",
-          max_budget: Number(preferences.max_budget),
-          value_of_time:
-            preferences.value_of_time === ""
-              ? null
-              : Number(preferences.value_of_time),
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-
-        const detail = errorData?.detail;
-        const message =
-          typeof detail === "string"
-            ? detail
-            : `Unable to get recommendations (${response.status}).`;
-
-        throw new Error(message);
-      }
-
-      const data = await response.json();
-
-      if (data.status !== "success") {
-        throw new Error("Unexpected API response.");
-      }
+      const data = await requestRecommendations(preferences);
 
       setResults(data);
     } catch (err) {
@@ -210,10 +158,15 @@ function App() {
     <div className="app">
       <header className="navbar">
         <h2>✈ Student Trip Optimizer</h2>
+        <nav className="trip-navigation" aria-label="Trip planning">
+          <a href="/" aria-current={!explore ? "page" : undefined}>Plan a Trip</a>
+          <span aria-hidden="true">|</span>
+          <a href="/explore" aria-current={explore ? "page" : undefined}>Explore Dates</a>
+        </nav>
       </header>
 
       <main className="hero">
-        {!showForm ? (
+        {explore ? <ExploreDates /> : !showForm ? (
           <div className="hero-content">
             <span className="badge">Travel Smarter, Spend Less</span>
 
@@ -237,197 +190,32 @@ function App() {
                 <p>Tell us what matters most to you.</p>
 
                 <form onSubmit={handleSubmit}>
-                  {/* V7.4 — Search Mode */}
-                  <div className="form-group">
-                    <label htmlFor="search_mode">Search Mode</label>
-
-                    <select
-                      id="search_mode"
-                      name="search_mode"
-                      value={preferences.search_mode}
-                      onChange={handleChange}
-                    >
-                      <option value="demo">Demo — Sample Data</option>
-                      <option value="live">Live — Real Flights & Hotels</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="origin">Origin Airport</label>
-                    <select
-                      id="origin"
-                      name="origin"
-                      value={preferences.origin}
-                      onChange={handleChange}
-                      required
-                    >
-                      <option value="MEL">Melbourne (MEL)</option>
-                      <option value="SYD">Sydney (SYD)</option>
-                      <option value="BNE">Brisbane (BNE)</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="destination">Destination Airport</label>
-                    <select
-                      id="destination"
-                      name="destination"
-                      value={preferences.destination}
-                      onChange={handleChange}
-                      required
-                    >
-                      <option value="MEL">Melbourne (MEL)</option>
-                      <option value="SYD">Sydney (SYD)</option>
-                      <option value="BNE">Brisbane (BNE)</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="departure_date">Departure Date</label>
-                    <input
-                      id="departure_date"
-                      type="date"
-                      name="departure_date"
-                      value={preferences.departure_date}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="return_date">Return Date</label>
-                    <input
-                      id="return_date"
-                      type="date"
-                      name="return_date"
-                      min={preferences.departure_date}
-                      value={preferences.return_date}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="max_budget">Maximum Budget (AUD)</label>
-
-                    <input
-                      id="max_budget"
-                      type="number"
-                      name="max_budget"
-                      min="1"
-                      required
-                      value={preferences.max_budget}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="earliest_departure">
-                      Earliest Departure
-                    </label>
-
-                    <input
-                      id="earliest_departure"
-                      type="time"
-                      name="earliest_departure"
-                      required
-                      value={preferences.earliest_departure}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="latest_arrival">Latest Arrival</label>
-
-                    <input
-                      id="latest_arrival"
-                      type="time"
-                      name="latest_arrival"
-                      required
-                      value={preferences.latest_arrival}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="form-group checkbox-group">
-                    <label htmlFor="allow_overnight_flights">
-                      Allow Overnight Flights
-                    </label>
-
-                    <input
-                      id="allow_overnight_flights"
-                      type="checkbox"
-                      name="allow_overnight_flights"
-                      checked={preferences.allow_overnight_flights}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <div className="form-group value-time-group">
-                    <div className="value-time-heading">
-                      <label htmlFor="value_of_time">
-                        Value of Travel Time
-                      </label>
-
-                      <span className="optional-label">(Optional)</span>
-
-                      <span className="value-time-tooltip">
-                        <button
-                          type="button"
-                          className="value-time-help"
-                          aria-label="Explain value of travel time"
-                          aria-describedby="value-time-explanation"
-                        >
-                          <CircleHelp size={17} />
-                        </button>
-
-                        <span
-                          id="value-time-explanation"
-                          className="value-time-tooltip-text"
-                          role="tooltip"
-                        >
-                          The default A$10.58/hour is calculated as 40% of
-                          Australia's national minimum hourly wage. This is a
-                          modelling assumption, not an official standard.
-                        </span>
-                      </span>
-                    </div>
-
-                    <div className="value-time-field">
-                      <span className="value-time-prefix">A$</span>
-
+                  <TravelFields preferences={preferences} handleChange={handleChange}>
+                    <div className="form-group">
+                      <label htmlFor="departure_date">Departure Date</label>
                       <input
-                        id="value_of_time"
-                        type="number"
-                        name="value_of_time"
-                        min="0.01"
-                        max="100"
-                        step="0.01"
-                        placeholder="10.58"
-                        value={preferences.value_of_time}
+                        id="departure_date"
+                        type="date"
+                        name="departure_date"
+                        value={preferences.departure_date}
                         onChange={handleChange}
+                        required
                       />
-
-                      <span className="value-time-suffix">/ hour</span>
                     </div>
 
-                    <small className="value-time-hint">
-                      Leave blank to use the default value of A$10.58 per hour.
-                    </small>
-                  </div>
-                  <div className="search-demo-notice" role="note">
-                    <div className="search-demo-title">
-                      <span aria-hidden="true">ⓘ</span>
-                      <strong>
-                        {preferences.search_mode === "demo"
-                          ? "Demo Mode"
-                          : "Live Mode"}
-                      </strong>
+                    <div className="form-group">
+                      <label htmlFor="return_date">Return Date</label>
+                      <input
+                        id="return_date"
+                        type="date"
+                        name="return_date"
+                        min={preferences.departure_date}
+                        value={preferences.return_date}
+                        onChange={handleChange}
+                        required
+                      />
                     </div>
-
-                    <p>
-                      {preferences.search_mode === "demo"
-                        ? "Using sample flight and accommodation data. Demo trips cannot be booked."
-                        : "Searching real flight and hotel listings. Prices are estimates and may change. Bookings are not available directly through this website."}
-                    </p>
-                  </div>
+                  </TravelFields>
 
                   <button
                     type="submit"

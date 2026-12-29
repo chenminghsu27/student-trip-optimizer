@@ -165,7 +165,7 @@ cd backend
 python -m pytest -q
 ```
 
-**Latest verified local result: 237 tests passed.**
+**Latest verified local result: 261 tests passed.**
 
 The tests cover pricing calculations, recommendation behaviour, data validation, API responses, and regression scenarios.
 
@@ -187,18 +187,35 @@ Connecting flights, missing metadata and rejected logo formats were tested
 with fixtures only. The logo policy accepts HTTPS Google-hosted airline PNGs
 on the approved path. Other formats fall back to the plane icon.
 
+## Flexible Dates
+
+Explore Dates (`/explore`) compares estimated return airfares in AUD for a
+fixed trip length within an inclusive window of up to 14 days. Selecting a
+date pair runs the existing recommendation flow. Exact Dates remains the
+default at `/`. Returning to the chart and selecting the same pair reuses
+results for the current search and preferences.
+
+**Manual Live verification:** The calendar returned fares and selecting a
+date pair successfully displayed detailed trip recommendations. The manual
+check did not measure provider request counts or credits consumed.
+
+**Expected request budget:** One calendar search plus up to three provider
+searches per uncached date pair (outbound, return and hotels). Local Demo
+checks verified duplicate suppression and cache reuse at the app boundary.
+They did not call live providers.
+
 ## ⚠️ Current Limitations
 
 This project is currently a demonstration MVP.
 
-- Live searches use exact dates and a price-first shortlist of 15 flights per leg and 10 hotels.
-- The demonstration search currently supports Melbourne (MEL) to Sydney (SYD), 10–13 November 2026.
+- Detailed Live searches use a price-first shortlist of 15 flights per leg and 10 hotels.
+- Demo supports Melbourne (MEL) to Sydney (SYD). Exact Dates uses 10–13 November 2026; Explore Dates shifts simulated schedules to the selected dates.
 - Recommendations are designed for individual travellers.
 - Live prices and availability can change. The app does not confirm availability or book trips.
 
 ## 🗺️ Future Improvements
 
-- Support additional destinations and flexible travel dates.
+- Support additional destinations.
 - Improve filtering and recommendation explanations.
 - Deploy the frontend and backend for public access.
 
